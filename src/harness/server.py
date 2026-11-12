@@ -149,6 +149,8 @@ class ControlPlaneManager:
 def create_app(manager: ControlPlaneManager | None = None) -> Any:
     """Creates and configures the FastAPI Control-Plane and Router application."""
     from fastapi import FastAPI, HTTPException
+    from fastapi.responses import HTMLResponse
+    from .ui import DASHBOARD_HTML
 
     mgr = manager or ControlPlaneManager()
     app = FastAPI(
@@ -157,6 +159,29 @@ def create_app(manager: ControlPlaneManager | None = None) -> Any:
         description="Enterprise control plane, step-aware model router, FDE customization layer, and replay engine.",
     )
     app.state.manager = mgr
+
+    @app.get("/", response_class=HTMLResponse)
+    async def dashboard() -> str:
+        return DASHBOARD_HTML
+
+    @app.post("/v1/fde/deployments/bank-demo")
+    async def init_bank_demo() -> dict[str, Any]:
+        from evals.bank_agents import build_bank_deployment
+        from evals.bank_synthetic_data import generate_enterprise_bank_dataset
+
+        if "org-enterprise-bank" not in mgr.deployments:
+            dep, ds = build_bank_deployment()
+            mgr.deployments[dep.org_id] = dep
+        else:
+            dep = mgr.deployments["org-enterprise-bank"]
+            ds = generate_enterprise_bank_dataset()
+        return {
+            "status": "ready",
+            "org_id": dep.org_id,
+            "tables": len(ds.tables),
+            "task_logs": len(ds.task_logs),
+            "packs": sorted(dep.packs.keys()),
+        }
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
