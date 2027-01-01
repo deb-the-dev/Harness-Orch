@@ -119,8 +119,15 @@ class InvoiceLoggingPack:
     def next_action(self, run_input, history):
         n = len(history)
         if n == 0:
-            return ModelCall("extract", [{"role": "system", "content": "Return JSON with vendor and amount."},
-                                         {"role": "user", "content": run_input["invoice_text"]}], verify=_valid_invoice)
+            return ModelCall(
+                "extract",
+                [
+                    {"role": "system", "content": 'Return strict JSON only with keys {"vendor": string, "amount": number}. No markdown fences, no commentary.'},
+                    {"role": "user", "content": run_input["invoice_text"]},
+                ],
+                max_tokens=1024,
+                verify=_valid_invoice,
+            )
         if n == 1:
             parsed = json.loads(history[0].result["text"]) if history[0].result.get("ok") else None
             if not parsed:

@@ -25,6 +25,8 @@ Saved at `data/ap_logging_matrix.json` (never cleared by `reset_demo.py`):
 .venv/bin/python scripts/reset_demo.py
 
 export GEMINI_API_KEY="your-key-here"
+export HARNESS_SMALL_MODEL="gemini/gemini-3.5-flash-lite"
+export HARNESS_LARGE_MODEL="gemini/gemini-4-neon"
 export HARNESS_ORG_ID="org-demo"
 export HARNESS_OPERATOR_ID="op-alice"
 export HARNESS_APPROVER_ID="ap-bob"
@@ -52,9 +54,10 @@ import json
 from pathlib import Path
 from harness.packs import InvoiceLoggingPack
 from harness.policy import build_policy_data
-Path("data/policy_data.json").write_text(json.dumps(build_policy_data([InvoiceLoggingPack()]), indent=2))
+p = InvoiceLoggingPack()
+Path("data/policy_data.json").write_text(json.dumps(build_policy_data({p.name: p.policy_entry()}), indent=2))
 '
-.tools/opa run --server --addr 127.0.0.1:8181 policies/hooks.rego data/policy_data.json
+.tools/opa/opa run --server --addr 127.0.0.1:8181 policies/hooks.rego data/policy_data.json
 ```
 
 ---

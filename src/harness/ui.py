@@ -310,22 +310,22 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       clean: {
         pack: "ap_logging",
         budget_usd: 0.25,
-        input: { raw: "Invoice #1001 | Vendor: Acme Cloud Ltd | Total: $420.00 | Due: Net 30", to: "billing@acme.example" },
+        input: { invoice_text: "Invoice #1001 | Vendor: Acme Cloud Ltd | Total: $420.00 | Due: Net 30" },
       },
       messy: {
         pack: "ap_logging",
         budget_usd: 0.50,
-        input: { raw: "OCR_DUMP: Or1on Printworks -- inv#77 -- subtotal 300.00 -- discount 25.00 -- NET TOTAL 275.00", to: "ap@orion.example" },
+        input: { invoice_text: "OCR_DUMP: Or1on Printworks -- inv#77 -- subtotal 300.00 -- discount 25.00 -- NET TOTAL 275.00" },
       },
       approval: {
         pack: "ap_logging",
         budget_usd: 0.50,
-        input: { raw: "Invoice #1002 | Vendor: Northwind Logistics | Amount Due: $1,250.50 USD", to: "vendor@northwind.example", notify: true },
+        input: { invoice_text: "Invoice #1002 | Vendor: Northwind Logistics | Amount Due: $1,250.50 USD" },
       },
       broken: {
         pack: "ap_logging",
         budget_usd: 0.05,
-        input: { raw: "" },
+        input: { invoice_text: "" },
       },
     };
 

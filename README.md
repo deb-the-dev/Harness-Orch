@@ -32,6 +32,8 @@ See [docs/INVESTOR_DEMO_RUNBOOK.md](docs/INVESTOR_DEMO_RUNBOOK.md) for the full 
 .venv/bin/python scripts/reset_demo.py
 
 export GEMINI_API_KEY="your-key-here"
+export HARNESS_SMALL_MODEL="gemini/gemini-3.5-flash-lite"
+export HARNESS_LARGE_MODEL="gemini/gemini-4-neon"
 export HARNESS_ORG_ID="org-demo"
 export HARNESS_OPERATOR_ID="op-alice"
 export HARNESS_APPROVER_ID="ap-bob"
@@ -41,7 +43,7 @@ export HARNESS_DB_PATH="data/harness.db"
 export HARNESS_OPA_URL="http://127.0.0.1:8181"
 
 # Terminal 1: OPA (fail-closed with explicit policy data)
-.tools/opa run --server --addr 127.0.0.1:8181 policies/hooks.rego data/policy_data.json
+.tools/opa/opa run --server --addr 127.0.0.1:8181 policies/hooks.rego data/policy_data.json
 
 # Terminal 2: Control Plane + Approver Workbench Portal
 .venv/bin/uvicorn harness.server:create_app --factory --host 127.0.0.1 --port 8000

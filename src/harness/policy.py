@@ -187,7 +187,12 @@ class PolicyClient:
         self._session: aiohttp.ClientSession | None = None
 
     async def _sess(self) -> aiohttp.ClientSession:
-        if self._session is None or self._session.closed:
+        loop = asyncio.get_running_loop()
+        if (
+            self._session is None
+            or self._session.closed
+            or getattr(self._session, "_loop", None) is not loop
+        ):
             conn = aiohttp.UnixConnector(path=self.unix_socket) if self.unix_socket else aiohttp.TCPConnector()
             self._session = aiohttp.ClientSession(connector=conn)
         return self._session

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import time
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -431,17 +432,21 @@ class FDEDeployment:
 
     @staticmethod
     def _default_catalogue() -> dict[str, ModelSpec]:
+        small_model = os.environ.get("HARNESS_SMALL_MODEL", "openai/gpt-4o-mini")
+        small_provider = os.environ.get("HARNESS_SMALL_PROVIDER", small_model.split("/")[0] if "/" in small_model else "openai")
+        large_model = os.environ.get("HARNESS_LARGE_MODEL", "anthropic/claude-3-7-sonnet")
+        large_provider = os.environ.get("HARNESS_LARGE_PROVIDER", large_model.split("/")[0] if "/" in large_model else "anthropic")
         return {
             "m-small": ModelSpec(
                 id="m-small",
-                litellm_model="openai/gpt-4o-mini",
+                litellm_model=small_model,
                 region="me",
                 price_in_per_mtok=0.15,
                 price_out_per_mtok=0.60,
                 context_window=64_000,
                 supports_tools=True,
                 version="2026-07",
-                provider="openai",
+                provider=small_provider,
                 profile=ModelProfile(reasoning_blocks="strip", prompt_cache=True),
             ),
             "m-medium": ModelSpec(
@@ -458,14 +463,14 @@ class FDEDeployment:
             ),
             "m-large": ModelSpec(
                 id="m-large",
-                litellm_model="anthropic/claude-3-7-sonnet",
+                litellm_model=large_model,
                 region="me",
                 price_in_per_mtok=3.00,
                 price_out_per_mtok=15.00,
                 context_window=200_000,
                 supports_tools=True,
                 version="2026-10",
-                provider="anthropic",
+                provider=large_provider,
                 profile=ModelProfile(reasoning_blocks="keep", prompt_cache=True),
             ),
         }
