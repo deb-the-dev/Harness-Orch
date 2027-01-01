@@ -18,8 +18,17 @@ verdict := "block" if {
 	count(modify_reasons) > 0
 } else := "allow"
 
-# Fail closed on malformed input: a missing or mistyped field must never fall through to allow.
-decision := {"verdict": "block", "reasons": ["malformed_input"]} if {
+# Fail closed when policy data is missing: data.packs and data.limits must be explicitly loaded.
+policy_data_present if {
+	is_object(data.packs)
+	is_object(data.limits)
+	is_number(data.limits.max_tool_result_bytes)
+}
+
+# Fail closed on missing policy data or malformed input: neither may fall through to allow.
+decision := {"verdict": "block", "reasons": ["policy_data_missing"]} if {
+	not policy_data_present
+} else := {"verdict": "block", "reasons": ["malformed_input"]} if {
 	not valid_input
 } else := {
 	"verdict": verdict,

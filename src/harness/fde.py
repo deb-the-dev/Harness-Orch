@@ -740,13 +740,21 @@ class FDEDeployment:
         return self.orchestrator.runs.view(fork_id)
 
     @classmethod
-    def from_dict(cls, config: dict[str, Any], log: EventLog | None = None) -> "FDEDeployment":
+    def from_dict(
+        cls,
+        config: dict[str, Any],
+        log: EventLog | None = None,
+        policy_client: PolicyClient | EmbeddedPolicyClient | None = None,
+        adapter: LiteLLMAdapter | None = None,
+    ) -> "FDEDeployment":
         org = config.get("organization", {})
         dep = cls(
             org_id=org.get("org_id", "org-enterprise-default"),
             org_name=org.get("name", "Enterprise Tenant"),
             region=org.get("region", "eu"),
             log=log,
+            policy_client=policy_client,
+            adapter=adapter,
         )
         if config.get("memory_engine") == "mem0":
             dep.context.swap_engine(Mem0MemoryAdapter())

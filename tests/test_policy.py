@@ -76,3 +76,25 @@ async def test_decisions_are_logged_with_policy_version(client, pver):
     await runner.check("r1", "s1", pre_tool(tool="delete_everything"))
     ev = log.read("org-1", "r1")[0]
     assert ev.type == "policy.decision" and ev.payload["verdict"] == "block" and ev.payload["policy_version"] == pver
+
+
+async def test_missing_policy_data_fails_closed():
+    from harness.policy import EmbeddedPolicyClient, OpaProcess
+    from conftest import OPA, REGO
+
+    embedded = EmbeddedPolicyClient({})
+    d = await embedded.decide(pre_tool())
+    assert d.verdict == "block" and d.reasons == ("policy_data_missing",)
+
+    if not OPA.exists():
+        pytest.skip("OPA binary not found")
+    empty_opa = OpaProcess([str(REGO)], {}, opa_bin=str(OPA)).start()
+    try:
+        c = PolicyClient(base_url=empty_opa.url, version="test")
+        try:
+            d = await c.decide(pre_tool())
+            assert d.verdict == "block" and d.reasons == ("policy_data_missing",)
+        finally:
+            await c.close()
+    finally:
+        empty_opa.stop()

@@ -107,6 +107,15 @@ class EmbeddedPolicyClient:
 
     async def decide(self, inp: dict[str, Any]) -> Decision:
         t0 = time.perf_counter()
+        packs_map = self.data.get("packs") if isinstance(self.data, dict) else None
+        limits_map = self.data.get("limits") if isinstance(self.data, dict) else None
+        if (
+            not isinstance(packs_map, dict)
+            or not isinstance(limits_map, dict)
+            or not _is_num(limits_map.get("max_tool_result_bytes"))
+        ):
+            return Decision("block", ("policy_data_missing",), self.version, (time.perf_counter() - t0) * 1000)
+
         if not validate_hook_input(inp):
             return Decision("block", ("malformed_input",), self.version, (time.perf_counter() - t0) * 1000)
 
@@ -114,9 +123,8 @@ class EmbeddedPolicyClient:
         if self.org_killed or pack_name in self.killed_packs:
             return Decision("block", ("kill_switch_active",), self.version, (time.perf_counter() - t0) * 1000)
 
-        packs_map = self.data.get("packs", {})
         pack = packs_map.get(pack_name, {"tools": [], "models": [], "restricted_regions": []})
-        max_bytes = self.data.get("limits", {}).get("max_tool_result_bytes", 1_048_576)
+        max_bytes = limits_map["max_tool_result_bytes"]
 
         block_reasons: set[str] = set()
         approval_reasons: set[str] = set()

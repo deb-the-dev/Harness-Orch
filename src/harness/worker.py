@@ -51,6 +51,8 @@ class Orchestrator:
         view = self.runs.view(run_id)
         if not view.pending_approval or view.pending_approval["approval_id"] != approval_id:
             raise InvalidTransition("no such pending approval")
+        if approved and view.started_by and approver == view.started_by:
+            raise PermissionError("approver cannot approve a run they started")
         out = self.runs.transition(run_id, "approval.decided", {"approval_id": approval_id, "state": "approved" if approved else "rejected",
                                                                "approver": approver, "step_id": view.pending_approval.get("step_id")},
                                    step_id=view.pending_approval.get("step_id"))
@@ -82,10 +84,21 @@ class Worker:
         meta = view.meta
         pack = self.packs[meta["pack"]]
         while True:
+            view = self.runs.view(run_id)
+            if view.state != RunState.RUNNING:
+                return view                                       # cancelled, paused, or finished mid-flight
             events = self.log.read(self.org_id, run_id)
             history = self._history(events)
             action = pack.next_action(meta["input"], history)
             if isinstance(action, Finish):
+                status = action.result.get("status") if isinstance(action.result, dict) else None
+                failed = (not action.ok) or (
+                    isinstance(status, str)
+                    and (status == "failed" or status == "aborted_on_failure" or status.endswith("_failed"))
+                )
+                if failed:
+                    reason = action.reason or str(status or "task_failed")
+                    return self.runs.transition(run_id, "run.failed", {"reason": reason, "result": action.result})
                 return self.runs.transition(run_id, "run.succeeded", {"result": action.result})
             step_id = f"step-{len(history)}"
             outcome = await self._step(run_id, step_id, pack, meta, action, [e for e in events if e.step_id == step_id])
@@ -145,10 +158,14 @@ class Worker:
             else:
                 if self.compactor is not None:
                     req = await self.compactor.maybe_compact(req)
+                if self.runs.view(run_id).state != RunState.RUNNING:
+                    return "stopped"
                 res = await self.router.complete(req)
             ok, gaps = await self._check(a, res.request or req, res, step_id, step_events)
             if not ok:
                 try:
+                    if self.runs.view(run_id).state != RunState.RUNNING:
+                        return "stopped"
                     retry_req = res.request
                     if gaps:                                       # tell the stronger model what was wrong with the first answer
                         retry_req = replace(retry_req, messages=[*retry_req.messages, {"role": "user", "content":
@@ -199,9 +216,12 @@ class Worker:
                 return self._request_approval(run_id, step_id, a, "policy:" + ",".join(d.reasons))
             if not d.allowed or spec is None:
                 return self._complete(run_id, step_id, {"ok": False, "error": "blocked_by_policy", "reasons": list(d.reasons) or ["unknown_tool"]})
-            self.log.append(self.org_id, run_id, "tool.executing", {"tool": a.tool, "args": a.args}, step_id=step_id)
+            if self.runs.view(run_id).state != RunState.RUNNING:
+                return "stopped"
+            idempotency_key = f"{self.org_id}:{run_id}:{step_id}:{a.tool}"
+            self.log.append(self.org_id, run_id, "tool.executing", {"tool": a.tool, "args": a.args, "idempotency_key": idempotency_key}, step_id=step_id)
             try:
-                out = {"ok": True, "output": await self.tools.run(a.tool, a.args)}
+                out = {"ok": True, "output": await self.tools.run(a.tool, a.args, idempotency_key=idempotency_key)}
             except ToolError as e:
                 out = {"ok": False, "error": str(e)}
             self.log.append(self.org_id, run_id, "tool.result", out, step_id=step_id)

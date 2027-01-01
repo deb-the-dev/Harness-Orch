@@ -56,6 +56,14 @@ class RouterResult:
     fallback_from: str | None = None
     tier: int = 2
     request: "RoutingRequest | None" = None     # the request as served, so a caller can escalate again
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
+    reasoning_tokens: int = 0
+    provider_model: str = ""
+    provider_service_tier: str | None = None
+    cost_source: str = "catalogue_estimate"
+    catalogue_cost_usd: float | None = None
+    reserved_usd: float | None = None
 
 
 class RouterError(Exception):
@@ -66,6 +74,17 @@ class RouterError(Exception):
 
 def _est_tokens(messages: list[dict]) -> int:
     return sum(len(str(m.get("content", ""))) for m in messages) // 4 + 1
+
+
+def _classify_call_kind(req: RoutingRequest) -> str:
+    if req.escalated_from:
+        return "escalation"
+    role = (req.step_role or "").lower()
+    if "grade" in role or "judge" in role or "verify" in role:
+        return "grader"
+    if "retry" in role:
+        return "retry"
+    return "model"
 
 
 class Router:
@@ -152,16 +171,51 @@ class Router:
                                                                                 "detail": e.detail, "fatal": True}, step_id=req.step_id)
                 self._record(req, decision_id, list(candidates.values()), None, first_id, tier, f"provider_fatal:{e.kind}")
                 raise RouterError("provider_fatal", decision_id, e.kind) from e
-            cost = m.cost(c.prompt_tokens, c.completion_tokens)
+            catalogue_cost = m.cost(c.prompt_tokens, c.completion_tokens)
+            if c.response_cost_usd is not None:
+                cost = float(c.response_cost_usd)
+                cost_source = "provider_response_cost"
+            else:
+                cost = catalogue_cost
+                cost_source = "catalogue_estimate"
+            call_kind = _classify_call_kind(req)
             self.log.append(self.org_id, req.run_id, "model.response", {
-                "decision_id": decision_id, "model": m.id, "model_version": m.version, "text": c.text, "prompt_tokens": c.prompt_tokens,
-                "completion_tokens": c.completion_tokens, "cost_usd": cost, "latency_ms": round(c.latency_ms, 2)}, step_id=req.step_id)
-            self.budget.release(resv)                        # the response event now carries the spend
+                "decision_id": decision_id,
+                "model": m.id,
+                "model_version": m.version,
+                "provider_model": c.provider_model,
+                "region": m.region,
+                "service_tier": c.provider_service_tier,
+                "call_kind": call_kind,
+                "text": c.text,
+                "prompt_tokens": c.prompt_tokens,
+                "completion_tokens": c.completion_tokens,
+                "cached_input_tokens": c.cached_input_tokens,
+                "cache_write_tokens": c.cache_write_tokens,
+                "reasoning_tokens": c.reasoning_tokens,
+                "cost_usd": cost,
+                "catalogue_cost_usd": catalogue_cost,
+                "reserved_usd": est_cost,
+                "cost_source": cost_source,
+                "response_cost_usd": c.response_cost_usd,
+                "latency_ms": round(c.latency_ms, 2),
+            }, step_id=req.step_id)
+            self.budget.release(resv)                        # the response event now carries the reconciled spend
             self.breaker.record_success(m.id)
             row["outcome"] = "served"
             fb = first_id if first_id != m.id else None
             self._record(req, decision_id, list(candidates.values()), m.id, first_id, tier, None, fb)
-            return RouterResult(c.text, m.id, decision_id, c.prompt_tokens, c.completion_tokens, cost, fb, tier, req)
+            return RouterResult(
+                c.text, m.id, decision_id, c.prompt_tokens, c.completion_tokens, cost, fb, tier, req,
+                cached_input_tokens=c.cached_input_tokens,
+                cache_write_tokens=c.cache_write_tokens,
+                reasoning_tokens=c.reasoning_tokens,
+                provider_model=c.provider_model,
+                provider_service_tier=c.provider_service_tier,
+                cost_source=cost_source,
+                catalogue_cost_usd=catalogue_cost,
+                reserved_usd=est_cost,
+            )
 
         reason = self._failure_reason(candidates, attempted)
         self._record(req, decision_id, list(candidates.values()), None, first_id, tier, reason)

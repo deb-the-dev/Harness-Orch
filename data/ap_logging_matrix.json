@@ -1,0 +1,771 @@
+{
+  "schema_version": 1,
+  "pack": "ap_logging",
+  "models": [
+    "m-small",
+    "m-large"
+  ],
+  "n": 20,
+  "rows": [
+    {
+      "task_id": "inv-01",
+      "category": "clean",
+      "expected_vendor": "Acme Cloud Ltd",
+      "expected_amount": 420.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Acme Cloud Ltd\", \"amount\": 420.00}",
+          "prompt_tokens": 56,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 1363.31,
+          "cost_usd": 6.68e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Acme Cloud Ltd\", \"amount\": 420}",
+          "prompt_tokens": 94,
+          "completion_tokens": 927,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 910,
+          "latency_ms": 8330.49,
+          "cost_usd": 0.014187,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-02",
+      "category": "clean",
+      "expected_vendor": "Northwind Logistics",
+      "expected_amount": 1250.5,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Northwind Logistics\", \"amount\": 1250.5}",
+          "prompt_tokens": 55,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 620.97,
+          "cost_usd": 6.4e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Northwind Logistics\", \"amount\": 1250.50}",
+          "prompt_tokens": 92,
+          "completion_tokens": 391,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 370,
+          "latency_ms": 5530.26,
+          "cost_usd": 0.006141000000000001,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-03",
+      "category": "clean",
+      "expected_vendor": "Brightline Design Co.",
+      "expected_amount": 890.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Brightline Design Co.\", \"amount\": 890.0}",
+          "prompt_tokens": 57,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 714.62,
+          "cost_usd": 6.46e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Brightline Design Co.\", \"amount\": 890}",
+          "prompt_tokens": 95,
+          "completion_tokens": 509,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 491,
+          "latency_ms": 5861.68,
+          "cost_usd": 0.00792,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-04",
+      "category": "clean",
+      "expected_vendor": "Cedar Analytics Inc",
+      "expected_amount": 3100.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Cedar Analytics Inc\", \"amount\": 3100.00}",
+          "prompt_tokens": 52,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 485.75,
+          "cost_usd": 6.56e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Cedar Analytics Inc\", \"amount\": 3100}",
+          "prompt_tokens": 90,
+          "completion_tokens": 541,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 523,
+          "latency_ms": 7159.63,
+          "cost_usd": 0.008384999999999998,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-05",
+      "category": "clean",
+      "expected_vendor": "Delta Office Supplies",
+      "expected_amount": 148.75,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Delta Office Supplies\", \"amount\": 148.75}",
+          "prompt_tokens": 50,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 497.06,
+          "cost_usd": 6.25e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Delta Office Supplies\", \"amount\": 148.75}",
+          "prompt_tokens": 88,
+          "completion_tokens": 265,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 245,
+          "latency_ms": 3905.87,
+          "cost_usd": 0.004239000000000001,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-06",
+      "category": "clean",
+      "expected_vendor": "Harbor Security Systems",
+      "expected_amount": 2400.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Harbor Security Systems\", \"amount\": 2400.00}",
+          "prompt_tokens": 52,
+          "completion_tokens": 21,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 637.62,
+          "cost_usd": 6.81e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Harbor Security Systems\", \"amount\": 2400}",
+          "prompt_tokens": 90,
+          "completion_tokens": 632,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 613,
+          "latency_ms": 5945.03,
+          "cost_usd": 0.00975,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-07",
+      "category": "clean",
+      "expected_vendor": "Maple Data Labs",
+      "expected_amount": 600.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Maple Data Labs\", \"amount\": 600.00}",
+          "prompt_tokens": 58,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 464.13,
+          "cost_usd": 6.49e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Maple Data Labs\", \"amount\": 600}",
+          "prompt_tokens": 95,
+          "completion_tokens": 635,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 618,
+          "latency_ms": 6133.3,
+          "cost_usd": 0.009810000000000001,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-08",
+      "category": "clean",
+      "expected_vendor": "Summit Freight LLC",
+      "expected_amount": 975.25,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Summit Freight LLC\", \"amount\": 975.25}",
+          "prompt_tokens": 52,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 543.18,
+          "cost_usd": 6.31e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Summit Freight LLC\", \"amount\": 975.25}",
+          "prompt_tokens": 90,
+          "completion_tokens": 234,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 214,
+          "latency_ms": 3557.19,
+          "cost_usd": 0.00378,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-09",
+      "category": "messy",
+      "expected_vendor": "Kestrel BioTech",
+      "expected_amount": 1840.2,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Kestrel BioTech\", \"amount\": 1840.20}",
+          "prompt_tokens": 61,
+          "completion_tokens": 21,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 602.15,
+          "cost_usd": 7.08e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Kestrel BioTech\", \"amount\": 1840.2}",
+          "prompt_tokens": 98,
+          "completion_tokens": 709,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 688,
+          "latency_ms": 6253.17,
+          "cost_usd": 0.010929000000000001,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-10",
+      "category": "messy",
+      "expected_vendor": "Helios Hosting LLC",
+      "expected_amount": 735.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Helios Hosting LLC\", \"amount\": 735.00}",
+          "prompt_tokens": 61,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 600.7,
+          "cost_usd": 6.83e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Helios Hosting LLC\", \"amount\": 735}",
+          "prompt_tokens": 99,
+          "completion_tokens": 623,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 605,
+          "latency_ms": 6697.17,
+          "cost_usd": 0.009642,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-11",
+      "category": "messy",
+      "expected_vendor": "Orion Printworks",
+      "expected_amount": 275.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Or1on Printworks\", \"amount\": 275.00}",
+          "prompt_tokens": 70,
+          "completion_tokens": 21,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 616.44,
+          "cost_usd": 7.35e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": false,
+          "verifier_reason": "vendor_mismatch:Or1on Printworks"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "",
+          "prompt_tokens": 106,
+          "completion_tokens": 1024,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 1024,
+          "latency_ms": 9036.75,
+          "cost_usd": 0.015678,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": false,
+          "verifier_reason": "schema_invalid"
+        }
+      }
+    },
+    {
+      "task_id": "inv-12",
+      "category": "messy",
+      "expected_vendor": "Pioneer IT Services",
+      "expected_amount": 1520.99,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Pioneer IT Services\", \"amount\": 1520.99}",
+          "prompt_tokens": 58,
+          "completion_tokens": 21,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 606.47,
+          "cost_usd": 6.99e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Pioneer IT Services\", \"amount\": 1520.99}",
+          "prompt_tokens": 96,
+          "completion_tokens": 242,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 221,
+          "latency_ms": 2956.54,
+          "cost_usd": 0.0039180000000000005,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-13",
+      "category": "messy",
+      "expected_vendor": "Quarry Media Group",
+      "expected_amount": 615.5,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Quarry Media Group\", \"amount\": 615.50}",
+          "prompt_tokens": 67,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 466.88,
+          "cost_usd": 7.01e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Quarry Media Group\", \"amount\": 615.5}",
+          "prompt_tokens": 105,
+          "completion_tokens": 387,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 367,
+          "latency_ms": 4611.67,
+          "cost_usd": 0.0061200000000000004,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-14",
+      "category": "messy",
+      "expected_vendor": "Redwood Telecom Corp",
+      "expected_amount": 489.6,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Redwood Telecom Corp.\", \"amount\": 489.60}",
+          "prompt_tokens": 56,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 692.56,
+          "cost_usd": 6.68e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Redwood Telecom Corp.\", \"amount\": 489.60}",
+          "prompt_tokens": 94,
+          "completion_tokens": 589,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 568,
+          "latency_ms": 5893.4,
+          "cost_usd": 0.009116999999999998,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-15",
+      "category": "edge",
+      "expected_vendor": "Cobalt SaaS Inc",
+      "expected_amount": -120.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Cobalt SaaS Inc\", \"amount\": -120.00}",
+          "prompt_tokens": 56,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 615.71,
+          "cost_usd": 6.68e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Cobalt SaaS Inc\", \"amount\": -120.00}",
+          "prompt_tokens": 94,
+          "completion_tokens": 516,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 495,
+          "latency_ms": 5304.23,
+          "cost_usd": 0.008022,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-16",
+      "category": "edge",
+      "expected_vendor": "Alpen GmbH",
+      "expected_amount": 1450.75,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Alpen GmbH\", \"amount\": 1450.75}",
+          "prompt_tokens": 61,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 488.1,
+          "cost_usd": 6.83e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Alpen GmbH\", \"amount\": 1450.75}",
+          "prompt_tokens": 100,
+          "completion_tokens": 217,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 195,
+          "latency_ms": 3502.0,
+          "cost_usd": 0.003555,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-17",
+      "category": "edge",
+      "expected_vendor": "Sterling Legal LLP",
+      "expected_amount": 3800.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Sterling Legal LLP\", \"amount\": 3800.00}",
+          "prompt_tokens": 69,
+          "completion_tokens": 20,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 486.1,
+          "cost_usd": 7.07e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Sterling Legal LLP\", \"amount\": 3800}",
+          "prompt_tokens": 107,
+          "completion_tokens": 329,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 311,
+          "latency_ms": 6356.8,
+          "cost_usd": 0.005256,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-18",
+      "category": "edge",
+      "expected_vendor": "Horizon Energy plc",
+      "expected_amount": 795.78,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Horizon Energy plc\", \"amount\": 795.78}",
+          "prompt_tokens": 59,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 529.0,
+          "cost_usd": 6.52e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Horizon Energy plc\", \"amount\": 795.78}",
+          "prompt_tokens": 98,
+          "completion_tokens": 254,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 234,
+          "latency_ms": 4148.25,
+          "cost_usd": 0.004104,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-19",
+      "category": "edge",
+      "expected_vendor": "Atlas & Co.",
+      "expected_amount": 0.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Atlas & Co.\", \"amount\": 0.0}",
+          "prompt_tokens": 58,
+          "completion_tokens": 16,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 564.27,
+          "cost_usd": 5.74e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Atlas & Co. (AP Dept)\", \"amount\": 0}",
+          "prompt_tokens": 96,
+          "completion_tokens": 402,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 383,
+          "latency_ms": 4425.34,
+          "cost_usd": 0.006318,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    },
+    {
+      "task_id": "inv-20",
+      "category": "edge",
+      "expected_vendor": "Meridian Labs",
+      "expected_amount": 1200.0,
+      "attempts": {
+        "m-small": {
+          "model_id": "m-small",
+          "provider_model": "gemini-3.5-flash-lite",
+          "text": "{\"vendor\": \"Meridian Labs\", \"amount\": 1200.0}",
+          "prompt_tokens": 74,
+          "completion_tokens": 19,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 580.0,
+          "cost_usd": 6.97e-05,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        },
+        "m-large": {
+          "model_id": "m-large",
+          "provider_model": "gemini-4-neon",
+          "text": "{\"vendor\": \"Meridian Labs\", \"amount\": 1200}",
+          "prompt_tokens": 112,
+          "completion_tokens": 356,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 338,
+          "latency_ms": 4171.97,
+          "cost_usd": 0.0056760000000000005,
+          "cost_source": "provider_response_cost",
+          "verifier_ok": true,
+          "verifier_reason": "pass"
+        }
+      }
+    }
+  ]
+}

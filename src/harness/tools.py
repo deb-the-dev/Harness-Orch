@@ -26,6 +26,7 @@ class ToolError(Exception):
 class ToolRuntime:
     def __init__(self):
         self._tools: dict[str, ToolSpec] = {}
+        self._idempotency_cache: dict[str, dict[str, Any]] = {}
 
     def register(self, spec: ToolSpec) -> None:
         if spec.action_class not in ACTION_CLASSES:
@@ -37,17 +38,22 @@ class ToolRuntime:
     def get(self, name: str) -> ToolSpec | None:
         return self._tools.get(name)
 
-    async def run(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+    async def run(self, name: str, args: dict[str, Any], idempotency_key: str | None = None) -> dict[str, Any]:
         spec = self._tools.get(name)
         if spec is None:
             raise ToolError(f"unknown tool {name}")
         missing = [k for k in spec.required if k not in args]
         if missing:
             raise ToolError(f"missing arguments: {missing}")
+        if idempotency_key and spec.idempotent and idempotency_key in self._idempotency_cache:
+            return dict(self._idempotency_cache[idempotency_key])
         try:
-            return await asyncio.wait_for(spec.fn(args), spec.timeout_s)
+            result = await asyncio.wait_for(spec.fn(args), spec.timeout_s)
         except asyncio.TimeoutError as e:
             raise ToolError("tool timed out") from e
+        if idempotency_key and spec.idempotent:
+            self._idempotency_cache[idempotency_key] = dict(result)
+        return result
 
 
 def result_bytes(result: dict[str, Any]) -> int:

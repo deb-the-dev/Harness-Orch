@@ -53,6 +53,7 @@ class ReplayReport:
     oracle_avg_score: float
     score_delta_vs_baseline: float
     oracle_gap: float                       # oracle_avg_score - candidate_avg_score
+    max_quality_drop: float                 # aggregate release gate (separate from per-step Selector quality_tolerance)
     passes_promotion_gate: bool             # PRD section 3 & 8: >=30% cost cut at <=1pt quality loss (or strictly better)
     steps: list[ReplayStepComparison] = field(default_factory=list)
 
@@ -74,7 +75,14 @@ class ReplayReport:
             "oracle_avg_score": round(self.oracle_avg_score, 4),
             "score_delta_vs_baseline": round(self.score_delta_vs_baseline, 4),
             "oracle_gap": round(self.oracle_gap, 4),
+            "max_quality_drop": self.max_quality_drop,
             "passes_promotion_gate": self.passes_promotion_gate,
+            "exploratory": self.total_runs < 100,
+            "uncertainty_note": (
+                f"exploratory (n={self.total_runs}); not yet statistically powered for <=1% quality claim"
+                if self.total_runs < 100
+                else f"powered sample (n={self.total_runs})"
+            ),
             "steps": [s.__dict__ for s in self.steps],
         }
 
@@ -196,6 +204,7 @@ class ReplayEngine:
                 oracle_avg_score=0.0,
                 score_delta_vs_baseline=0.0,
                 oracle_gap=0.0,
+                max_quality_drop=max_quality_drop,
                 passes_promotion_gate=False,
                 steps=[],
             )
@@ -234,6 +243,7 @@ class ReplayEngine:
             oracle_avg_score=oracle_avg_q,
             score_delta_vs_baseline=q_delta,
             oracle_gap=o_gap,
+            max_quality_drop=max_quality_drop,
             passes_promotion_gate=passes,
             steps=comparisons,
         )

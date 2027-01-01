@@ -1,11 +1,11 @@
-"""Self-contained Visual Trace, Routing Path & Control-Plane Dashboard (PRD P8)."""
+"""Self-contained Approver Workbench, Provider-True Spend & Audit Timeline Dashboard (Step 5)."""
 
 DASHBOARD_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harness-Orch · Visual Agent & Routing Inspector</title>
+  <title>Harness-Orch · Approver Workbench &amp; Audit Timeline</title>
   <style>
     :root {
       --bg: #0b1020; --panel: #131a2e; --panel-2: #19223c; --border: #273356;
@@ -14,258 +14,522 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
-    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--panel); }
-    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    header { padding: 14px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--panel); gap: 12px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 600; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
     .badge.ok { color: var(--green); border-color: rgba(45,212,191,.35); }
     .badge.wait { color: var(--amber); border-color: rgba(251,191,36,.35); }
     .badge.fail { color: var(--red); border-color: rgba(248,113,113,.35); }
-    .container { display: grid; grid-template-columns: 340px 1fr; gap: 18px; padding: 20px 24px; max-width: 1480px; margin: 0 auto; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    select, input, button { width: 100%; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px; }
-    button { cursor: pointer; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #fff; margin-top: 12px; }
+    .container { display: grid; grid-template-columns: 360px 1fr; gap: 18px; padding: 18px 24px; max-width: 1520px; margin: 0 auto; }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+    select, input, textarea, button { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px; }
+    button { cursor: pointer; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #fff; margin-top: 10px; }
     button.secondary { background: var(--panel-2); border-color: var(--border); color: var(--text); }
     button.approve { background: #0f766e; border-color: #14b8a6; }
     button.reject { background: #991b1b; border-color: #ef4444; }
+    button.inline { width: auto; margin-top: 0; padding: 5px 10px; font-size: 12px; }
     .btn-row { display: flex; gap: 8px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
     .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    .step { background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
-    .step.tool { border-left-color: var(--purple); }
-    .step.approval { border-left-color: var(--amber); }
-    .step-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .step-title { font-weight: 600; font-size: 14px; }
-    .pill { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(91,140,255,.15); color: #93c5fd; margin-left: 6px; }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 3px; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .notice { margin-top: 8px; padding: 8px 10px; border-radius: 7px; font-size: 12px; border: 1px solid var(--border); background: var(--panel-2); }
+    .notice.err { border-color: rgba(248,113,113,.5); color: var(--red); background: rgba(248,113,113,.08); }
+    .notice.ok { border-color: rgba(45,212,191,.5); color: var(--green); background: rgba(45,212,191,.08); }
+    .run-item { padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-2); margin-bottom: 6px; cursor: pointer; font-size: 12px; }
+    .run-item.active { border-color: var(--accent); }
+    .run-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; }
+    .run-item-meta { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .ev { background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 11px 13px; margin-bottom: 10px; }
+    .ev.policy { border-left-color: var(--green); }
+    .ev.policy-block { border-left-color: var(--red); }
+    .ev.routing { border-left-color: var(--accent); }
+    .ev.model { border-left-color: #38bdf8; }
+    .ev.tool { border-left-color: var(--purple); }
+    .ev.approval { border-left-color: var(--amber); }
+    .ev.fail { border-left-color: var(--red); }
+    .ev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .ev-title { font-weight: 600; font-size: 13px; }
+    .pill { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(91,140,255,.15); color: #93c5fd; margin-left: 4px; display: inline-block; }
     .pill.policy { background: rgba(45,212,191,.15); color: var(--green); }
     .pill.warn { background: rgba(251,191,36,.15); color: var(--amber); }
     .pill.block { background: rgba(248,113,113,.15); color: var(--red); }
-    pre { margin: 6px 0 0; padding: 10px; background: #090d1a; border-radius: 6px; font-size: 12px; overflow-x: auto; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    .pill.purple { background: rgba(167,139,250,.15); color: var(--purple); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .meta-box { background: #090d1a; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
+    .meta-label { color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 3px; }
+    pre { margin: 6px 0 0; padding: 9px; background: #090d1a; border-radius: 6px; font-size: 12px; overflow-x: auto; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Harness-Orch · Visual Agent Trace &amp; Routing Inspector</h1>
+    <h1>Harness-Orch · Approver Workbench &amp; Audit Timeline</h1>
     <div>
-      <span id="orgBadge" class="badge">org-enterprise-bank</span>
-      <span id="runStateBadge" class="badge">ready</span>
+      <span id="healthBadge" class="badge">checking…</span>
+      <span id="runStateBadge" class="badge">no run</span>
     </div>
   </header>
 
   <div class="container">
+    <!-- Left Sidebar -->
     <div>
       <div class="card">
-        <h2>1. Load Bank Demo &amp; Run Agent</h2>
-        <button class="secondary" onclick="initBankDemo()">Reload 10-Table Bank Demo</button>
-
-        <label for="agentSelect">Long-Horizon Agent Pack</label>
-        <select id="agentSelect" onchange="syncScenarioOptions()">
-          <option value="bank_customer_service">Customer Service Agent (bank_customer_service)</option>
-          <option value="bank_financial_planner">Financial Planner &amp; Attestation (bank_financial_planner)</option>
-        </select>
-
-        <label for="scenarioSelect">Synthetic Bank Case</label>
-        <select id="scenarioSelect">
-          <option value='{"customer_id":"CUST-1001","dispute_id":"DSP-7001","refund_id":"REF-8001"}'>CUST-1001 · Duplicate Charge ($680, Clean KYC)</option>
-          <option value='{"customer_id":"CUST-1002","dispute_id":"DSP-7002","refund_id":"REF-8002"}'>CUST-1002 · High-Value Fraud ($14,200, Alert 0.87)</option>
-          <option value='{"customer_id":"CUST-1003","dispute_id":"DSP-7003","refund_id":"REF-8003"}'>CUST-1003 · AML Flagged Wire ($9,800, AML Block)</option>
-        </select>
-
-        <label for="budgetInput">Run Budget Cap (USD)</label>
-        <input id="budgetInput" type="number" step="0.1" value="1.0" />
-
-        <button onclick="runAgent()">Execute Agent Run</button>
-      </div>
-
-      <div class="card" id="approvalCard" style="display:none; border-color: var(--amber);">
-        <h2>Human Approval Gate (PRD H6)</h2>
-        <p style="font-size:13px;color:var(--muted);margin-top:0;">Outbound communication paused at <strong>approval_wait</strong>. Approve or reject to resume:</p>
-        <pre id="approvalPayload"></pre>
-        <div class="btn-row">
-          <button class="approve" onclick="decideApproval(true)">Approve &amp; Resume</button>
-          <button class="reject" onclick="decideApproval(false)">Reject</button>
-        </div>
+        <h2>Bearer Tokens (Local Session)</h2>
+        <label for="operatorToken">Operator Token (<code>submit / read / cancel</code>)</label>
+        <input id="operatorToken" type="password" placeholder="HARNESS_OPERATOR_TOKEN" onchange="saveTokens()" />
+        <label for="approverToken">Approver Token (<code>approve / reject</code>)</label>
+        <input id="approverToken" type="password" placeholder="HARNESS_APPROVER_TOKEN" onchange="saveTokens()" />
+        <button class="secondary" onclick="loadRuns()">Connect &amp; Refresh Runs</button>
+        <div id="authStatus" class="notice" style="display:none;"></div>
       </div>
 
       <div class="card">
-        <h2>2. Replay &amp; Cost Savings Gate</h2>
-        <p style="font-size:12px;color:var(--muted);margin-top:0;">Compare logged runs against the <code>m-large</code> best-single-model baseline.</p>
+        <h2>Runs Queue <span id="approvalCountBadge" class="badge wait">0 waiting</span></h2>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="secondary inline" onclick="setRunFilter('all')">All</button>
+          <button class="secondary inline" onclick="setRunFilter('approval_wait')">Approval Wait</button>
+          <button class="secondary inline" onclick="setRunFilter('failed')">Failed</button>
+        </div>
+        <div id="runsList" class="muted">Enter a bearer token and click "Connect &amp; Refresh Runs".</div>
+      </div>
+
+      <div class="card">
+        <h2>Inspect Run ID</h2>
+        <input id="manualRunId" type="text" placeholder="Paste run_id…" />
+        <button class="secondary" onclick="loadRun(document.getElementById('manualRunId').value.trim())">Load Run &amp; Audit Log</button>
+      </div>
+
+      <div class="card">
+        <h2>Replay &amp; Cost Gate</h2>
+        <label for="baselineModel">Baseline Single Model</label>
+        <input id="baselineModel" type="text" value="m-large" />
         <button class="secondary" onclick="runReplay()">Run Deterministic Replay</button>
-        <pre id="replayOut">Click "Run Deterministic Replay" after executing runs.</pre>
+        <div id="replayBadge" style="margin-top:8px;"></div>
+        <pre id="replayOut">Click "Run Deterministic Replay" to compare routed vs single-model baseline.</pre>
       </div>
     </div>
 
+    <!-- Main Area -->
     <div>
       <div class="kpis">
-        <div class="kpi"><div class="label">Run State</div><div class="val" id="kpiState">—</div></div>
-        <div class="kpi"><div class="label">Total Spend</div><div class="val" id="kpiSpend">$0.000000</div></div>
-        <div class="kpi"><div class="label">Steps Executed</div><div class="val" id="kpiSteps">0</div></div>
-        <div class="kpi"><div class="label">Log Integrity</div><div class="val" id="kpiIntegrity">—</div></div>
+        <div class="kpi"><div class="label">Run State</div><div class="val" id="kpiState">—</div><div class="sub" id="kpiStartedBy">started_by: —</div></div>
+        <div class="kpi"><div class="label">Reconciled Spend</div><div class="val" id="kpiSpend">$0.000000</div><div class="sub" id="kpiSpendMeta">0 calls</div></div>
+        <div class="kpi"><div class="label">Events Logged</div><div class="val" id="kpiEvents">0</div><div class="sub" id="kpiSteps">0 steps</div></div>
+        <div class="kpi"><div class="label">Log Integrity</div><div class="val" id="kpiIntegrity">—</div><div class="sub" id="kpiPolicyVer">policy: —</div></div>
       </div>
 
-      <div class="card">
-        <h2>Final Agent Output</h2>
-        <pre id="finalOutput">Select an agent and click "Execute Agent Run" to inspect the full path.</pre>
+      <!-- Approver Workbench Card -->
+      <div class="card" id="approvalCard" style="display:none; border-color: var(--amber);">
+        <h2>Approver Workbench · Human Approval Gate <span class="badge wait">APPROVAL_WAIT</span></h2>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="meta-box">
+            <div class="meta-label">Cited Policy / Skill Version</div>
+            <div id="appPolicyVersion"><code>—</code></div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Verifier Verdict</div>
+            <div id="appVerifierVerdict">—</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Spend So Far</div>
+            <div id="appSpendSoFar">$0.000000</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Started By (Separation of Duties)</div>
+            <div id="appStartedBy">—</div>
+          </div>
+        </div>
+        <div class="meta-label">Drafted External Message / Tool Action</div>
+        <pre id="appDraft">—</pre>
+        <label for="approvalActorRole">Send Decision Using Token</label>
+        <select id="approvalActorRole">
+          <option value="approver">Approver Token (expected: 200 OK if approver != started_by)</option>
+          <option value="operator">Operator Token (demo: expect 403 Forbidden)</option>
+        </select>
+        <div class="btn-row">
+          <button class="approve" onclick="decideApproval(true)">Approve &amp; Resume</button>
+          <button class="reject" onclick="decideApproval(false)">Reject (No Send)</button>
+        </div>
+        <div id="approvalResult" class="notice" style="display:none;"></div>
       </div>
 
+      <!-- Provider-True Spend Breakdown -->
+      <div class="card" id="spendCard" style="display:none;">
+        <h2>Provider-True Spend &amp; Token Breakdown</h2>
+        <div id="spendSummary" class="muted"></div>
+      </div>
+
+      <!-- Audit Timeline -->
       <div class="card">
-        <h2>Step-by-Step Execution, Policy &amp; Model Routing Path</h2>
-        <div id="timeline"></div>
+        <h2>
+          <span>Audit Timeline</span>
+          <span class="btn-row">
+            <button class="secondary inline" onclick="setTimelineMode('chrono')">Chronological</button>
+            <button class="secondary inline" onclick="setTimelineMode('step')">Grouped by Step</button>
+            <button class="secondary inline" id="cancelBtn" style="display:none; border-color:var(--red); color:var(--red);" onclick="cancelCurrentRun()">Cancel Run</button>
+          </span>
+        </h2>
+        <div id="timeline" class="muted">Select a run to inspect its policy hashes, routing decisions, provider model/version, tokens, actual USD spend, and tool executions.</div>
       </div>
     </div>
   </div>
 
   <script>
-    const ORG_ID = "org-enterprise-bank";
-    let currentRunId = null;
+    let allRuns = [];
+    let runFilter = "all";
+    let timelineMode = "chrono";
+    let currentRun = null;
+    let currentEvents = [];
     let pendingApprovalId = null;
 
-    async function initBankDemo() {
-      const r = await fetch("/v1/fde/deployments/bank-demo", { method: "POST" });
-      const data = await r.json();
-      document.getElementById("orgBadge").textContent = `${data.org_id} (${data.tables} tables · ${data.task_logs} logs)`;
+    function esc(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    async function runAgent() {
-      await initBankDemo();
-      const pack = document.getElementById("agentSelect").value;
-      const input = JSON.parse(document.getElementById("scenarioSelect").value);
-      const budget_usd = parseFloat(document.getElementById("budgetInput").value || "1.0");
-      const r = await fetch("/v1/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ org_id: ORG_ID, pack, input, budget_usd, auto_execute: true })
-      });
-      const run = await r.json();
-      await renderRun(run);
+    function shortHash(h) {
+      return h ? String(h).slice(0, 12) : "—";
+    }
+
+    function usd(n) {
+      return "$" + Number(n || 0).toFixed(6);
+    }
+
+    function loadSavedTokens() {
+      document.getElementById("operatorToken").value = sessionStorage.getItem("harness_operator_token") || "";
+      document.getElementById("approverToken").value = sessionStorage.getItem("harness_approver_token") || "";
+    }
+
+    function saveTokens() {
+      sessionStorage.setItem("harness_operator_token", document.getElementById("operatorToken").value.trim());
+      sessionStorage.setItem("harness_approver_token", document.getElementById("approverToken").value.trim());
+    }
+
+    function getToken(role) {
+      if (role === "approver") return document.getElementById("approverToken").value.trim();
+      if (role === "operator") return document.getElementById("operatorToken").value.trim();
+      return document.getElementById("operatorToken").value.trim() || document.getElementById("approverToken").value.trim();
+    }
+
+    function showNotice(id, msg, kind) {
+      const el = document.getElementById(id);
+      el.style.display = "block";
+      el.className = "notice " + (kind || "");
+      el.textContent = msg;
+    }
+
+    async function apiFetch(url, options = {}, role = "any") {
+      const token = getToken(role);
+      const headers = Object.assign({}, options.headers || {});
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const resp = await fetch(url, Object.assign({}, options, { headers }));
+      const text = await resp.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { detail: text }; }
+      return { ok: resp.ok, status: resp.status, data };
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await fetch("/healthz");
+        const d = await r.json();
+        const b = document.getElementById("healthBadge");
+        b.textContent = d.status === "ok" ? "server ok" : "degraded";
+        b.className = "badge " + (d.status === "ok" ? "ok" : "fail");
+      } catch {
+        const b = document.getElementById("healthBadge");
+        b.textContent = "offline";
+        b.className = "badge fail";
+      }
+    }
+
+    function setRunFilter(f) {
+      runFilter = f;
+      renderRunsList();
+    }
+
+    function setTimelineMode(m) {
+      timelineMode = m;
+      renderTimeline();
+    }
+
+    async function loadRuns() {
+      const res = await apiFetch("/v1/runs");
+      if (!res.ok) {
+        showNotice("authStatus", `HTTP ${res.status}: ${res.data.detail || "Authentication required"}`, "err");
+        return;
+      }
+      showNotice("authStatus", `Connected to org: ${res.data.org_id} (${(res.data.runs || []).length} runs)`, "ok");
+      allRuns = res.data.runs || [];
+      const waiting = allRuns.filter(r => r.state === "approval_wait").length;
+      document.getElementById("approvalCountBadge").textContent = `${waiting} waiting`;
+      renderRunsList();
+      if (!currentRun && allRuns.length > 0) {
+        await loadRun(allRuns[0].run_id);
+      }
+    }
+
+    function renderRunsList() {
+      const box = document.getElementById("runsList");
+      const filtered = allRuns.filter(r => runFilter === "all" || r.state === runFilter);
+      if (!filtered.length) {
+        box.innerHTML = `<div class="muted">No runs match filter "${esc(runFilter)}".</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(r => {
+        const cls = r.state === "succeeded" ? "ok" : r.state === "approval_wait" ? "wait" : "fail";
+        const active = currentRun && currentRun.run_id === r.run_id ? "active" : "";
+        return `<div class="run-item ${active}" onclick="loadRun('${esc(r.run_id)}')">
+          <div class="run-item-top"><code>${esc(r.run_id.slice(0, 18))}</code><span class="badge ${cls}">${esc(r.state)}</span></div>
+          <div class="run-item-meta">${usd(r.spent_usd)} · started_by: ${esc(r.started_by || "—")}</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadRun(runId) {
+      if (!runId) return;
+      document.getElementById("manualRunId").value = runId;
+      const [runRes, evRes] = await Promise.all([
+        apiFetch(`/v1/runs/${encodeURIComponent(runId)}`),
+        apiFetch(`/v1/runs/${encodeURIComponent(runId)}/events`),
+      ]);
+      if (!runRes.ok) {
+        showNotice("authStatus", `Load run HTTP ${runRes.status}: ${runRes.data.detail || "error"}`, "err");
+        return;
+      }
+      currentRun = runRes.data;
+      currentEvents = evRes.ok ? (evRes.data.events || []) : [];
+      renderRunHeader(evRes.ok ? evRes.data : { integrity_ok: false });
+      renderApprovalCard();
+      renderSpendBreakdown();
+      renderTimeline();
+      renderRunsList();
+    }
+
+    function latestPolicyVersion(events) {
+      const pols = events.filter(e => e.type === "policy.decision" && e.payload && e.payload.policy_version);
+      return pols.length ? pols[pols.length - 1].payload.policy_version : null;
+    }
+
+    function latestVerifierVerdict(events) {
+      const grads = events.filter(e => e.type === "step.completed" && e.payload && e.payload.ok !== undefined);
+      if (!grads.length) return "not evaluated yet";
+      const last = grads[grads.length - 1].payload;
+      return last.ok ? "PASS" : `FAIL${last.reason ? " (" + last.reason + ")" : ""}`;
+    }
+
+    function renderRunHeader(evData) {
+      const stateBadge = document.getElementById("runStateBadge");
+      stateBadge.textContent = currentRun.state || "unknown";
+      stateBadge.className = "badge " + (currentRun.state === "succeeded" ? "ok" : currentRun.state === "approval_wait" ? "wait" : "fail");
+      document.getElementById("kpiState").textContent = currentRun.state || "—";
+      document.getElementById("kpiStartedBy").textContent = `started_by: ${currentRun.started_by || "—"}`;
+      document.getElementById("kpiSpend").textContent = usd(currentRun.spent_usd);
+      const sb = currentRun.spend_breakdown || {};
+      document.getElementById("kpiSpendMeta").textContent = `${sb.calls || 0} calls · ${sb.tokens ? sb.tokens.prompt_tokens + sb.tokens.completion_tokens : 0} tok`;
+      document.getElementById("kpiEvents").textContent = String(currentEvents.length);
+      const stepSet = new Set(currentEvents.map(e => e.step_id).filter(Boolean));
+      document.getElementById("kpiSteps").textContent = `${stepSet.size} steps`;
+      document.getElementById("kpiIntegrity").textContent = evData.integrity_ok ? "SHA-256 OK" : "CORRUPTED";
+      const pv = latestPolicyVersion(currentEvents);
+      document.getElementById("kpiPolicyVer").textContent = `policy: ${pv ? shortHash(pv) : "—"}`;
+      document.getElementById("cancelBtn").style.display = (currentRun.state === "running" || currentRun.state === "approval_wait") ? "inline-block" : "none";
+    }
+
+    function renderApprovalCard() {
+      const card = document.getElementById("approvalCard");
+      const resBox = document.getElementById("approvalResult");
+      resBox.style.display = "none";
+      if (currentRun && currentRun.state === "approval_wait" && currentRun.pending_approval) {
+        const pa = currentRun.pending_approval;
+        pendingApprovalId = pa.approval_id;
+        card.style.display = "block";
+        const pv = latestPolicyVersion(currentEvents);
+        document.getElementById("appPolicyVersion").innerHTML = `<code>${esc(pv || "unknown")}</code>`;
+        const verdict = latestVerifierVerdict(currentEvents);
+        document.getElementById("appVerifierVerdict").textContent = verdict;
+        const sb = currentRun.spend_breakdown || {};
+        const bk = sb.by_kind || {};
+        document.getElementById("appSpendSoFar").textContent = `${usd(currentRun.spent_usd)} (model ${usd(bk.model)} · grader ${usd(bk.grader)} · esc ${usd(bk.escalation)})`;
+        document.getElementById("appStartedBy").textContent = currentRun.started_by || "—";
+        const draft = pa.args || pa.draft || pa;
+        document.getElementById("appDraft").textContent = JSON.stringify(draft, null, 2);
+      } else {
+        pendingApprovalId = null;
+        card.style.display = "none";
+      }
+    }
+
+    function renderSpendBreakdown() {
+      const card = document.getElementById("spendCard");
+      const sb = currentRun && currentRun.spend_breakdown;
+      if (!sb || !sb.calls) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      const t = sb.tokens || {};
+      const bk = sb.by_kind || {};
+      const srcRows = Object.entries(sb.by_source || {}).map(([k, v]) => `<code>${esc(k)}</code>: ${usd(v)}`).join(" · ");
+      document.getElementById("spendSummary").innerHTML = `
+        <table>
+          <thead><tr><th>Total Reconciled</th><th>Catalogue Est.</th><th>Reserved Peak</th><th>Model / Grader / Esc / Retry</th><th>Tokens (prompt / cached / write / out / reasoning)</th></tr></thead>
+          <tbody><tr>
+            <td><strong>${usd(sb.total_usd)}</strong></td>
+            <td>${usd(sb.catalogue_total_usd)}</td>
+            <td>${usd(sb.reserved_total_usd)}</td>
+            <td>${usd(bk.model)} / ${usd(bk.grader)} / ${usd(bk.escalation)} / ${usd(bk.retry)}</td>
+            <td>${t.prompt_tokens || 0} / ${t.cached_input_tokens || 0} / ${t.cache_write_tokens || 0} / ${t.completion_tokens || 0} / ${t.reasoning_tokens || 0}</td>
+          </tr></tbody>
+        </table>
+        <div class="muted" style="margin-top:6px;">Cost source: ${srcRows || "—"}</div>
+      `;
     }
 
     async function decideApproval(approved) {
-      if (!currentRunId || !pendingApprovalId) return;
-      const r = await fetch(`/v1/runs/${currentRunId}/approvals/${pendingApprovalId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ org_id: ORG_ID, approved, approver: "visual-reviewer", auto_resume: true })
-      });
-      const run = await r.json();
-      await renderRun(run);
+      if (!currentRun || !pendingApprovalId) return;
+      const role = document.getElementById("approvalActorRole").value;
+      const res = await apiFetch(
+        `/v1/runs/${encodeURIComponent(currentRun.run_id)}/approvals/${encodeURIComponent(pendingApprovalId)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ approved, auto_resume: true }),
+        },
+        role
+      );
+      if (!res.ok) {
+        showNotice("approvalResult", `HTTP ${res.status} (${role}): ${res.data.detail || "denied"}`, "err");
+        return;
+      }
+      showNotice("approvalResult", `Decision recorded (${approved ? "APPROVED" : "REJECTED"}). New state: ${res.data.state}`, "ok");
+      await loadRun(currentRun.run_id);
+      await loadRuns();
     }
 
-    async function renderRun(run) {
-      currentRunId = run.run_id;
-      const stateBadge = document.getElementById("runStateBadge");
-      stateBadge.textContent = run.state;
-      stateBadge.className = "badge " + (run.state === "succeeded" ? "ok" : run.state === "approval_wait" ? "wait" : "fail");
-      document.getElementById("kpiState").textContent = run.state;
-      document.getElementById("kpiSpend").textContent = `$${Number(run.spent_usd || 0).toFixed(6)}`;
-      document.getElementById("finalOutput").textContent = JSON.stringify(run.result || { pending_approval: run.pending_approval }, null, 2);
+    async function cancelCurrentRun() {
+      if (!currentRun) return;
+      const res = await apiFetch(`/v1/runs/${encodeURIComponent(currentRun.run_id)}/cancel`, { method: "POST" }, "operator");
+      if (!res.ok) {
+        showNotice("authStatus", `Cancel HTTP ${res.status}: ${res.data.detail || "error"}`, "err");
+        return;
+      }
+      await loadRun(currentRun.run_id);
+      await loadRuns();
+    }
 
-      const appCard = document.getElementById("approvalCard");
-      if (run.state === "approval_wait" && run.pending_approval) {
-        pendingApprovalId = run.pending_approval.approval_id;
-        appCard.style.display = "block";
-        document.getElementById("approvalPayload").textContent = JSON.stringify(run.pending_approval, null, 2);
+    function renderEventCard(e) {
+      const p = e.payload || {};
+      let cls = "ev";
+      let badges = `<span class="pill">seq ${e.seq}</span>`;
+      if (e.payload_hash) badges += `<span class="pill">${esc(shortHash(e.payload_hash))}</span>`;
+      let body = "";
+
+      if (e.type === "policy.decision") {
+        const v = p.verdict || "unknown";
+        cls += v === "block" ? " policy-block" : " policy";
+        badges += `<span class="pill ${v === "allow" ? "policy" : v === "block" ? "block" : "warn"}">${esc(p.hook)}: ${esc(v)}</span>`;
+        if (p.policy_version) badges += `<span class="pill">policy ${esc(shortHash(p.policy_version))}</span>`;
+        body = `<div class="muted">Reasons: ${esc((p.reasons || []).join(", ") || "none")}</div>`;
+      } else if (e.type === "routing.decision") {
+        cls += " routing";
+        if (p.shadow) badges += `<span class="pill warn">shadow</span>`;
+        if (p.chosen) badges += `<span class="pill">chosen: ${esc(p.chosen)} (tier ${esc(p.tier)})</span>`;
+        if (p.escalated_from) badges += `<span class="pill warn">escalated</span>`;
+        if (p.fallback_from) badges += `<span class="pill warn">fallback from ${esc(p.fallback_from)}</span>`;
+        if (p.error) badges += `<span class="pill block">${esc(p.error)}</span>`;
+        if (p.candidates && p.candidates.length) {
+          const rows = p.candidates.map(c =>
+            `<tr><td>${esc(c.model)}${c.model === p.chosen ? " ★" : ""}</td><td>${esc(c.score ?? "—")}</td><td>${esc(c.source ?? "—")}</td><td>${esc(c.filtered_by ? c.filtered_by.join(", ") : "allowed")}</td><td>${esc(c.outcome ?? "—")}</td></tr>`
+          ).join("");
+          body = `<table><thead><tr><th>Candidate</th><th>Score</th><th>Evidence</th><th>Policy / Filter</th><th>Outcome</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+      } else if (e.type === "model.response") {
+        cls += " model";
+        badges += `<span class="pill">${esc(p.call_kind || "model")}</span>`;
+        badges += `<span class="pill policy">${usd(p.cost_usd)} (${esc(p.cost_source || "catalogue")})</span>`;
+        body = `<div class="muted">Provider: <code>${esc(p.provider_model || p.model)}</code> (ver: <code>${esc(p.model_version || "—")}</code>, region: <code>${esc(p.region || "—")}</code>, tier: <code>${esc(p.service_tier || "—")}</code>, ${esc(p.latency_ms)} ms)</div>
+          <div class="muted">Tokens: prompt ${p.prompt_tokens || 0} (cached ${p.cached_input_tokens || 0}, write ${p.cache_write_tokens || 0}) · completion ${p.completion_tokens || 0} (reasoning ${p.reasoning_tokens || 0}) · reserved ${usd(p.reserved_usd)} · cat ${usd(p.catalogue_cost_usd)}</div>
+          <pre>${esc(p.text || "")}</pre>`;
+      } else if (e.type === "tool.executing" || e.type === "tool.result") {
+        cls += " tool";
+        if (p.tool) badges += `<span class="pill purple">${esc(p.tool)}</span>`;
+        if (p.idempotency_key) badges += `<span class="pill">idem: ${esc(shortHash(p.idempotency_key))}</span>`;
+        body = `<pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
+      } else if (e.type === "approval.requested" || e.type === "approval.decided") {
+        cls += " approval";
+        body = `<pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
+      } else if (e.type === "run.failed" || e.type === "run.cancelled" || e.type === "model.attempt_failed") {
+        cls += " fail";
+        body = `<pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
       } else {
-        pendingApprovalId = null;
-        appCard.style.display = "none";
+        body = `<pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
       }
 
-      const evResp = await fetch(`/v1/runs/${run.run_id}/events?org_id=${ORG_ID}`);
-      const evData = await evResp.json();
-      document.getElementById("kpiIntegrity").textContent = evData.integrity_ok ? "SHA-256 OK" : "CORRUPTED";
-      renderTimeline(evData.events || []);
+      const stepTag = e.step_id ? ` · ${esc(e.step_id)}` : "";
+      return `<div class="${cls}"><div class="ev-head"><div class="ev-title">${esc(e.type)}${stepTag}</div><div>${badges}</div></div>${body}</div>`;
     }
 
-    function renderTimeline(events) {
+    function renderTimeline() {
+      const container = document.getElementById("timeline");
+      if (!currentEvents.length) {
+        container.innerHTML = `<div class="muted">No events recorded for this run.</div>`;
+        return;
+      }
+      if (timelineMode === "chrono") {
+        container.innerHTML = currentEvents.map(renderEventCard).join("");
+        return;
+      }
       const byStep = {};
-      for (const e of events) {
+      for (const e of currentEvents) {
         const sid = e.step_id || "run-lifecycle";
         if (!byStep[sid]) byStep[sid] = [];
         byStep[sid].push(e);
       }
-      const stepKeys = Object.keys(byStep).filter(k => k.startsWith("step-"));
-      document.getElementById("kpiSteps").textContent = String(stepKeys.length);
-
-      const container = document.getElementById("timeline");
-      container.innerHTML = "";
-      for (const sid of stepKeys) {
-        const evs = byStep[sid];
-        const started = evs.find(x => x.type === "step.started");
-        const completed = evs.find(x => x.type === "step.completed");
-        const routing = evs.find(x => x.type === "routing.decision" && !x.payload.shadow);
-        const shadow = evs.find(x => x.type === "routing.decision" && x.payload.shadow);
-        const policies = evs.filter(x => x.type === "policy.decision");
-        const mems = evs.filter(x => x.type === "memory.access");
-        const resp = evs.find(x => x.type === "model.response");
-        const toolRes = evs.find(x => x.type === "tool.result");
-        const appReq = evs.find(x => x.type === "approval.requested");
-
-        const action = started ? started.payload.action : {};
-        const isModel = action.kind === "model";
-        const div = document.createElement("div");
-        div.className = "step " + (appReq ? "approval" : isModel ? "model" : "tool");
-
-        let badges = policies.map(p => {
-          const v = p.payload.verdict;
-          const cls = v === "allow" ? "policy" : v === "block" ? "block" : "warn";
-          return `<span class="pill ${cls}">${p.payload.hook}: ${v}</span>`;
-        }).join("");
-        if (routing && routing.payload.chosen) {
-          badges += `<span class="pill">model: ${routing.payload.chosen} (tier ${routing.payload.tier})</span>`;
-        }
-        if (shadow && shadow.payload.chosen) {
-          badges += `<span class="pill warn">shadow baseline: ${shadow.payload.chosen}</span>`;
-        }
-
-        let details = "";
-        if (routing && routing.payload.candidates) {
-          const rows = routing.payload.candidates.map(c =>
-            `<tr><td>${c.model}${c.model === routing.payload.chosen ? " ★" : ""}</td><td>${c.score ?? "—"}</td><td>${c.source ?? "—"}</td><td>${c.filtered_by ? c.filtered_by.join(",") : "allowed"}</td><td>${c.outcome ?? "—"}</td></tr>`
-          ).join("");
-          details += `<table><thead><tr><th>Candidate</th><th>Score</th><th>Evidence</th><th>Tier 1 Filter</th><th>Outcome</th></tr></thead><tbody>${rows}</tbody></table>`;
-        }
-        if (mems.length) {
-          const citations = mems.flatMap(m => (m.payload.items || []).map(i => `${i.citation} (trust=${i.trust})`));
-          details += `<pre>Context Retrieved: ${JSON.stringify(citations, null, 2)}</pre>`;
-        }
-        if (resp) {
-          details += `<pre>Model Output ($${Number(resp.payload.cost_usd || 0).toFixed(6)}): ${resp.payload.text}</pre>`;
-        } else if (toolRes) {
-          details += `<pre>Tool Output: ${JSON.stringify(toolRes.payload, null, 2)}</pre>`;
-        } else if (completed) {
-          details += `<pre>Step Result: ${JSON.stringify(completed.payload, null, 2)}</pre>`;
-        }
-
-        div.innerHTML = `<div class="step-head"><div class="step-title">${sid} · ${isModel ? `Model (${action.step_role})` : `Tool (${action.tool})`}</div><div>${badges}</div></div>${details}`;
-        container.appendChild(div);
-      }
+      container.innerHTML = Object.entries(byStep).map(([sid, evs]) =>
+        `<div class="card" style="background:rgba(25,34,60,.45);"><h2>${esc(sid)} (${evs.length} events)</h2>${evs.map(renderEventCard).join("")}</div>`
+      ).join("");
     }
 
     async function runReplay() {
-      const r = await fetch("/v1/replay", {
+      const baseline_model_id = document.getElementById("baselineModel").value.trim() || "m-large";
+      const res = await apiFetch("/v1/replay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ org_id: ORG_ID, baseline_model_id: "m-large" })
+        body: JSON.stringify({ baseline_model_id }),
       });
-      const data = await r.json();
+      if (!res.ok) {
+        document.getElementById("replayOut").textContent = `HTTP ${res.status}: ${res.data.detail || "Replay failed"}`;
+        return;
+      }
+      const d = res.data;
+      const badgeBox = document.getElementById("replayBadge");
+      if ((d.total_runs || 0) < 100) {
+        badgeBox.innerHTML = `<span class="badge wait">EXPLORATORY (n=${esc(d.total_runs)}) — not yet powered for ±1% quality claim</span>`;
+      } else {
+        badgeBox.innerHTML = `<span class="badge ok">Powered Sample (n=${esc(d.total_runs)})</span>`;
+      }
       document.getElementById("replayOut").textContent = JSON.stringify({
-        total_runs: data.total_runs,
-        total_steps: data.total_steps,
-        replay_fidelity: data.replay_fidelity,
-        cost_saved_pct: `${(data.cost_saved_pct * 100).toFixed(2)}%`,
-        score_delta_vs_baseline: data.score_delta_vs_baseline,
-        passes_promotion_gate: data.passes_promotion_gate
+        total_runs: d.total_runs,
+        total_steps: d.total_steps,
+        replay_fidelity: d.replay_fidelity,
+        cost_saved_pct: `${((d.cost_saved_pct || 0) * 100).toFixed(2)}%`,
+        score_delta_vs_baseline: d.score_delta_vs_baseline,
+        max_quality_drop: d.max_quality_drop,
+        passes_promotion_gate: d.passes_promotion_gate,
       }, null, 2);
     }
 
-    function syncScenarioOptions() {}
-    initBankDemo();
+    loadSavedTokens();
+    checkHealth();
   </script>
 </body>
 </html>

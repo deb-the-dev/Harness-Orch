@@ -38,6 +38,8 @@ class ToolCall:
 @dataclass(frozen=True)
 class Finish:
     result: dict[str, Any]
+    ok: bool = True
+    reason: str | None = None
 
 
 Action = ModelCall | ToolCall | Finish
@@ -122,7 +124,7 @@ class InvoiceLoggingPack:
         if n == 1:
             parsed = json.loads(history[0].result["text"]) if history[0].result.get("ok") else None
             if not parsed:
-                return Finish({"status": "extraction_failed"})
+                return Finish({"status": "extraction_failed"}, ok=False, reason="extraction_failed")
             return ToolCall("log_invoice", {"vendor": parsed["vendor"], "amount": parsed["amount"]})
         if n == 2:
             parsed = json.loads(history[0].result["text"])
@@ -151,7 +153,7 @@ class ContractPaymentsPack:
             return ToolCall("fetch_contract_terms", {"contract_id": run_input.get("contract_id", "CTR-DEFAULT")})
         if n == 1:
             if not history[0].result.get("ok"):
-                return Finish({"status": "contract_lookup_failed"})
+                return Finish({"status": "contract_lookup_failed"}, ok=False, reason="contract_lookup_failed")
             contract_terms = json.dumps(history[0].result.get("output", {}))
             return ModelCall(
                 step_role="reconcile_terms",
@@ -163,7 +165,7 @@ class ContractPaymentsPack:
             )
         if n == 2:
             if not history[1].result.get("ok"):
-                return Finish({"status": "reconciliation_model_failed"})
+                return Finish({"status": "reconciliation_model_failed"}, ok=False, reason="reconciliation_model_failed")
             rec = json.loads(history[1].result["text"])
             return ToolCall("log_reconciliation", {
                 "contract_id": run_input.get("contract_id", "CTR-DEFAULT"),
@@ -207,7 +209,7 @@ class PayoutTermsReviewPack:
             )
         if n == 1:
             if not history[0].result.get("ok"):
-                return Finish({"status": "review_failed"})
+                return Finish({"status": "review_failed"}, ok=False, reason="review_failed")
             parsed = json.loads(history[0].result["text"])
             return ToolCall("log_terms_review", {
                 "contract_id": run_input.get("contract_id", "CTR-REVIEW"),
@@ -250,7 +252,7 @@ class VendorRenewalNegotiationPack:
             )
         if n == 1:
             if not history[0].result.get("ok"):
-                return Finish({"status": "strategy_failed"})
+                return Finish({"status": "strategy_failed"}, ok=False, reason="strategy_failed")
             plan = json.loads(history[0].result["text"])
             return ToolCall("send_vendor_message", {
                 "vendor": run_input.get("vendor", "Vendor"),
@@ -323,7 +325,7 @@ class FDEWorkflowPack:
             outputs: list[Any] = []
             for h in history:
                 if not h.result.get("ok"):
-                    return Finish({"status": "step_failed", "step_index": len(outputs), "error": h.result.get("error")})
+                    return Finish({"status": "step_failed", "step_index": len(outputs), "error": h.result.get("error")}, ok=False, reason="step_failed")
                 if "text" in h.result:
                     try:
                         outputs.append(json.loads(h.result["text"]))
@@ -335,7 +337,7 @@ class FDEWorkflowPack:
 
         # Abort early if the previous step failed
         if idx > 0 and not history[-1].result.get("ok"):
-            return Finish({"status": "aborted_on_failure", "failed_step": idx - 1, "detail": history[-1].result})
+            return Finish({"status": "aborted_on_failure", "failed_step": idx - 1, "detail": history[-1].result}, ok=False, reason="aborted_on_failure")
 
         step = self.steps[idx]
         if step.kind == "model":

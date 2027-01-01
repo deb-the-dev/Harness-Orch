@@ -140,3 +140,56 @@ async def test_a_pack_cannot_use_a_tool_outside_its_grant(world):
 def test_pii_helpers():
     assert contains_pii("mail jo@acme.com") and contains_pii("acct 123456789") and not contains_pii("total 1200")
     assert redact_pii("jo@acme.com paid 123456789") == "[REDACTED] paid [REDACTED]"
+
+
+async def test_extraction_failure_maps_to_failed_run_state(world):
+    w = world
+    w.mock.set("small", text="not valid json")
+    w.mock.set("large", text="still not valid json")
+    w.orch.submit("r-fail", "ap_logging", {"invoice_text": "corrupt"}, 1.0, "u1")
+    view = await w.worker.run("r-fail")
+    assert view.state == RunState.FAILED
+    assert view.failure_reason == "extraction_failed"
+    assert not w.ledger and not w.outbox
+
+
+async def test_cancel_during_pre_tool_blocks_side_effect(world):
+    w = world
+    original_check = w.hooks.check
+
+    async def cancel_before_send(run_id, step_id, inp):
+        d = await original_check(run_id, step_id, inp)
+        if inp.get("hook") == "pre_tool" and inp.get("tool") == "log_invoice":
+            w.orch.cancel(run_id, by="operator")
+        return d
+
+    w.hooks.check = cancel_before_send
+    w.orch.submit("r-cancel-tool", "ap_logging", {"invoice_text": "Invoice from Acme for 1200"}, 1.0, "u1")
+    view = await w.worker.run("r-cancel-tool")
+    assert view.state == RunState.CANCELLED
+    assert not w.ledger and not w.outbox
+
+
+async def test_idempotency_key_prevents_duplicate_internal_write():
+    calls = []
+
+    async def write_once(args):
+        calls.append(args)
+        return {"written": True, "id": args["id"]}
+
+    rt = ToolRuntime()
+    rt.register(ToolSpec("write_row", "internal_write", write_once, required=("id",), idempotent=True))
+    r1 = await rt.run("write_row", {"id": "inv-1"}, idempotency_key="org:r1:step-1:write_row")
+    r2 = await rt.run("write_row", {"id": "inv-1"}, idempotency_key="org:r1:step-1:write_row")
+    assert r1 == r2 == {"written": True, "id": "inv-1"}
+    assert len(calls) == 1
+
+
+def test_self_approval_blocked_in_orchestrator():
+    log = SQLiteEventLog()
+    orch = Orchestrator(log, ORG)
+    orch.submit("r-sod", "ap_logging", {"invoice_text": "x"}, 1.0, "alice")
+    orch.runs.transition("r-sod", "run.claimed")
+    orch.runs.transition("r-sod", "approval.requested", {"approval_id": "a1", "step_id": "step-2", "tool": "send_vendor_message", "args": {}, "reason": "policy"})
+    with pytest.raises(PermissionError, match="approver cannot approve"):
+        orch.decide("r-sod", "a1", True, "alice")
