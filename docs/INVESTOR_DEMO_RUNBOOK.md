@@ -75,21 +75,19 @@ Open **`http://127.0.0.1:8000`** in your browser and paste your `operator` and `
 
 ---
 
-## 4. The 9-Step Live Demo Script (~6 Minutes)
+## 4. The 9-Step Live Demo Script (Portal-First, ~6 Minutes)
 
-1. **Happy path + routing transparency:** Submit a clean invoice run with `operator` token; show route preview selecting `m-small` and logging the reason.
-2. **Automatic escalation on verifier failure:** Submit a messy/edge invoice (e.g., `inv-11` OCR typo); show `m-small` failing verification and tier-3 escalation firing with both calls' spend logged.
-3. **Fail-closed policy:** Query OPA without `data/policy_data.json` (or ungranted tool call); show explicit `block` with `policy_data_missing` / `tool_not_granted`.
-4. **Human approval gate:** Show outbound vendor email pausing in `APPROVAL_WAIT`. In the **Approver Workbench**, point out: drafted message, `policy_version` SHA-256 hash, verifier verdict, spend so far, and `started_by`.
+Run the entire demo from **`http://127.0.0.1:8000`** — zero `curl` required during screen share:
+
+1. **Happy path + routing transparency:** Click **1. Clean Invoice (`inv-01` · cheap tier)** in **Demo Scenarios**. Show `m-small` selected in the Audit Timeline with the logged reason and cost.
+2. **Automatic escalation on verifier failure:** Click **2. Messy / OCR Invoice (`inv-11` · escalation)**. Show `m-small` failing verification and tier-3 escalation firing with **both calls' spend** recorded.
+3. **Fail-closed policy (optional quick CLI check):** Query OPA without `data/policy_data.json` (or ungranted tool call); show explicit `block` with `policy_data_missing` / `tool_not_granted`.
+4. **Human approval gate:** Click **3. Outbound Draft (pauses in `approval_wait`)**. In the **Approver Workbench**, point out: drafted message, `policy_version` SHA-256 hash, verifier verdict, spend so far, and `started_by`.
 5. **Separation of duties + rejection:** Select **Operator Token** in the approval card and click **Approve & Resume** → **HTTP 403 denied**. Switch to **Approver Token** and click **Reject** → zero external email sent.
-6. **Mid-flight cancellation safety:** Click **Cancel Run** mid-execution (or `POST /v1/runs/{id}/cancel`); show no subsequent tool side effect executes.
-7. **Honest failure reporting:** Run a broken input; confirm final run state is **`failed`** (not `succeeded`).
-8. **Audit & cost truth:** Switch the **Audit Timeline** to **Chronological**; highlight `policy.decision` hash, `provider_model`/`model_version`, prompt/cached/reasoning tokens, `cost_source: provider_response_cost`, and `SHA-256 OK`.
-9. **Exploratory routing comparison (zero API cost):**
-   ```bash
-   .venv/bin/python -m harness.eval_matrix --replay-only --out data/ap_logging_matrix.json
-   ```
-   Show the **`exploratory (n=20)`** badge, −88.85% cost/passing task vs always-`gemini-4-neon`, and the `inv-01` reasoning-token insight (20 out / 0 reasoning vs 927 out / 910 reasoning).
+6. **Mid-flight cancellation safety:** Click **Cancel Run** on an active/waiting run; show no subsequent tool side effect executes.
+7. **Honest failure reporting:** Click **4. Broken Input (honest `failed` state)**; confirm final state badge is **`failed`** (never green `succeeded`).
+8. **Audit & cost truth:** Switch the **Audit Timeline** to **Chronological**; highlight `policy.decision` hash, `provider_model`/`model_version`, prompt/cached/reasoning tokens, `cost_source: provider_response_cost`, and **`SHA-256 OK`**.
+9. **Exploratory routing comparison (built into the portal):** Scroll to **Recorded Counterfactual Matrix (`ap_logging`)** (auto-loaded from `data/ap_logging_matrix.json`). Point to the visual cost bars (`$0.152547` vs `$0.017015`, **−88.85%**, **19/20 vs 19/20**), the **`exploratory (n=20)`** badge, and the `inv-01` reasoning-token insight (`0` vs `910` reasoning tokens).
 
 ---
 

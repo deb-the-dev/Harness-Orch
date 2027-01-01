@@ -13,6 +13,7 @@ Startup defaults are production-shaped for single-MacBook MVP demos:
 """
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field
 
 from .auth import AuthPrincipal, TokenStore
 from .context import Principal
+from .eval_matrix import replay_counterfactual_matrix
 from .events import EventLog, SQLiteEventLog
 from .fde import FDEDeployment
 from .ids import uuid7
@@ -620,6 +622,49 @@ def create_app(
             max_quality_drop=payload.max_quality_drop,
         )
         return report.as_dict()
+
+    @app.get("/v1/eval-matrix")
+    async def get_eval_matrix(
+        principal: AuthPrincipal = Depends(require_auth),
+    ) -> dict[str, Any]:
+        raw = os.environ.get("HARNESS_MATRIX_PATH", "data/ap_logging_matrix.json")
+        mpath = Path(raw)
+        if not mpath.is_absolute():
+            mpath = Path(__file__).resolve().parents[2] / mpath
+        if not mpath.exists():
+            raise HTTPException(status_code=404, detail=f"matrix file not found: {mpath.name}")
+        matrix = json.loads(mpath.read_text())
+        models = matrix.get("models") or ["m-small", "m-large"]
+        routed = models[0]
+        baseline = models[1] if len(models) > 1 else models[0]
+        report = replay_counterfactual_matrix(matrix, routed_model_id=routed, baseline_model_id=baseline, escalate_on_fail=True)
+        rows = matrix.get("rows", [])
+        highlight = None
+        if rows:
+            first = rows[0]
+            atts = first.get("attempts", {})
+            if routed in atts and baseline in atts:
+                highlight = {
+                    "task_id": first["task_id"],
+                    "routed": {
+                        "model": atts[routed].get("provider_model", routed),
+                        "completion_tokens": atts[routed].get("completion_tokens", 0),
+                        "reasoning_tokens": atts[routed].get("reasoning_tokens", 0),
+                        "cost_usd": atts[routed].get("cost_usd", 0.0),
+                    },
+                    "baseline": {
+                        "model": atts[baseline].get("provider_model", baseline),
+                        "completion_tokens": atts[baseline].get("completion_tokens", 0),
+                        "reasoning_tokens": atts[baseline].get("reasoning_tokens", 0),
+                        "cost_usd": atts[baseline].get("cost_usd", 0.0),
+                    },
+                }
+        return {
+            "matrix_file": mpath.name,
+            "pack": matrix.get("pack", "ap_logging"),
+            "report": report,
+            "reasoning_highlight": highlight,
+        }
 
     @app.post("/v1/admin/kill-switch")
     async def set_kill_switch(

@@ -68,6 +68,14 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     th { color: var(--muted); font-weight: 600; }
     .muted { color: var(--muted); font-size: 12px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+    .bar-row { margin: 8px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .bar-track { height: 12px; background: #090d1a; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill.strong { background: #64748b; }
+    .bar-fill.routed { background: var(--green); }
+    button.scenario { text-align: left; font-weight: 500; background: var(--panel-2); border-color: var(--border); color: var(--text); margin-top: 6px; font-size: 12.5px; }
+    button.scenario:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -90,6 +98,16 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <input id="approverToken" type="password" placeholder="HARNESS_APPROVER_TOKEN" onchange="saveTokens()" />
         <button class="secondary" onclick="loadRuns()">Connect &amp; Refresh Runs</button>
         <div id="authStatus" class="notice" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Demo Scenarios (1-Click Portal Run)</h2>
+        <div class="muted" style="margin-bottom:4px;">Uses your <code>operator</code> token → <code>POST /v1/runs</code></div>
+        <button class="scenario" onclick="runScenario('clean')">1. Clean Invoice (<code>inv-01</code> · cheap tier)</button>
+        <button class="scenario" onclick="runScenario('messy')">2. Messy / OCR Invoice (<code>inv-11</code> · escalation)</button>
+        <button class="scenario" onclick="runScenario('approval')">3. Outbound Draft (pauses in <code>approval_wait</code>)</button>
+        <button class="scenario" onclick="runScenario('broken')">4. Broken Input (honest <code>failed</code> state)</button>
+        <div id="scenarioStatus" class="notice" style="display:none;"></div>
       </div>
 
       <div class="card">
@@ -166,6 +184,16 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <div class="card" id="spendCard" style="display:none;">
         <h2>Provider-True Spend &amp; Token Breakdown</h2>
         <div id="spendSummary" class="muted"></div>
+      </div>
+
+      <!-- Recorded n=20 Counterfactual Matrix -->
+      <div class="card" id="matrixCard">
+        <h2>
+          <span>Recorded Counterfactual Matrix (<code>ap_logging</code>)</span>
+          <button class="secondary inline" onclick="loadEvalMatrix()">Load Matrix</button>
+        </h2>
+        <div id="matrixBadge" style="margin-bottom:8px;"></div>
+        <div id="matrixBody" class="muted">Connect with a bearer token (or click "Load Matrix") to display recorded <code>data/ap_logging_matrix.json</code> results.</div>
       </div>
 
       <!-- Audit Timeline -->
@@ -275,6 +303,98 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       if (!currentRun && allRuns.length > 0) {
         await loadRun(allRuns[0].run_id);
       }
+      loadEvalMatrix();
+    }
+
+    const DEMO_SCENARIOS = {
+      clean: {
+        pack: "ap_logging",
+        budget_usd: 0.25,
+        input: { raw: "Invoice #1001 | Vendor: Acme Cloud Ltd | Total: $420.00 | Due: Net 30", to: "billing@acme.example" },
+      },
+      messy: {
+        pack: "ap_logging",
+        budget_usd: 0.50,
+        input: { raw: "OCR_DUMP: Or1on Printworks -- inv#77 -- subtotal 300.00 -- discount 25.00 -- NET TOTAL 275.00", to: "ap@orion.example" },
+      },
+      approval: {
+        pack: "ap_logging",
+        budget_usd: 0.50,
+        input: { raw: "Invoice #1002 | Vendor: Northwind Logistics | Amount Due: $1,250.50 USD", to: "vendor@northwind.example", notify: true },
+      },
+      broken: {
+        pack: "ap_logging",
+        budget_usd: 0.05,
+        input: { raw: "" },
+      },
+    };
+
+    async function runScenario(kind) {
+      const cfg = DEMO_SCENARIOS[kind];
+      if (!cfg) return;
+      showNotice("scenarioStatus", `Submitting "${kind}" scenario…`, "");
+      const res = await apiFetch(
+        "/v1/runs",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pack: cfg.pack, input: cfg.input, budget_usd: cfg.budget_usd, auto_execute: true }),
+        },
+        "operator"
+      );
+      if (!res.ok) {
+        showNotice("scenarioStatus", `HTTP ${res.status}: ${res.data.detail || "Run failed"}`, "err");
+        return;
+      }
+      showNotice("scenarioStatus", `Created ${res.data.run_id.slice(0, 14)} → ${res.data.state}`, "ok");
+      await loadRun(res.data.run_id);
+      await loadRuns();
+    }
+
+    async function loadEvalMatrix() {
+      const badgeBox = document.getElementById("matrixBadge");
+      const body = document.getElementById("matrixBody");
+      const res = await apiFetch("/v1/eval-matrix");
+      if (!res.ok) {
+        badgeBox.innerHTML = "";
+        body.innerHTML = `<span class="muted">HTTP ${res.status}: ${esc(res.data.detail || "Matrix unavailable")}</span>`;
+        return;
+      }
+      const r = res.data.report || {};
+      const h = res.data.reasoning_highlight;
+      const maxCost = Math.max(Number(r.baseline_total_cost_usd || 0), Number(r.routed_total_cost_usd || 0), 1e-9);
+      const basePct = Math.round((Number(r.baseline_total_cost_usd || 0) / maxCost) * 100);
+      const routedPct = Math.round((Number(r.routed_total_cost_usd || 0) / maxCost) * 100);
+      const saved = (Number(r.cost_saved_pct || 0) * 100).toFixed(2);
+      const badgeCls = r.exploratory ? "wait" : "ok";
+      badgeBox.innerHTML = `<span class="badge ${badgeCls}">${esc(r.uncertainty_badge || ("n=" + r.n))}</span>`;
+
+      let html = `
+        <div class="bar-row">
+          <div class="bar-label"><span>Always-strong (<code>${esc(r.baseline_model_id)}</code>)</span><span><strong>${usd(r.baseline_total_cost_usd)}</strong> · ${esc(r.baseline_passes)}/${esc(r.n)} passed</span></div>
+          <div class="bar-track"><div class="bar-fill strong" style="width:${basePct}%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Routed + escalation (<code>${esc(r.routed_model_id)}</code>)</span><span><strong>${usd(r.routed_total_cost_usd)}</strong> · ${esc(r.routed_passes)}/${esc(r.n)} passed · <strong>−${saved}%</strong></span></div>
+          <div class="bar-track"><div class="bar-fill routed" style="width:${routedPct}%"></div></div>
+        </div>
+        <div class="muted" style="margin-top:8px;">
+          Cost/passing task: routed <strong>${r.routed_cost_per_passing_task_usd != null ? usd(r.routed_cost_per_passing_task_usd) : "—"}</strong>
+          vs baseline <strong>${r.baseline_cost_per_passing_task_usd != null ? usd(r.baseline_cost_per_passing_task_usd) : "—"}</strong>
+          · Pass-rate delta: <strong>${(Number(r.pass_rate_delta || 0) * 100).toFixed(1)}%</strong>
+          · Escalations: <strong>${esc(r.escalation_count)}/${esc(r.n)}</strong>
+        </div>
+      `;
+      if (h) {
+        html += `<div class="meta-box" style="margin-top:10px;">
+          <div class="meta-label">Reasoning-Token Insight (${esc(h.task_id)})</div>
+          <div class="muted">
+            <code>${esc(h.routed.model)}</code>: ${esc(h.routed.completion_tokens)} out (${esc(h.routed.reasoning_tokens)} reasoning) · <strong>${usd(h.routed.cost_usd)}</strong><br/>
+            <code>${esc(h.baseline.model)}</code>: ${esc(h.baseline.completion_tokens)} out (${esc(h.baseline.reasoning_tokens)} reasoning) · <strong>${usd(h.baseline.cost_usd)}</strong>
+          </div>
+        </div>`;
+      }
+      body.innerHTML = html;
     }
 
     function renderRunsList() {

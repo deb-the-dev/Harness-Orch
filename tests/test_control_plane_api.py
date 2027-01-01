@@ -175,8 +175,18 @@ def test_control_plane_fde_lifecycle_and_router_endpoints():
     assert r_ui.status_code == 200
     assert "Approver Workbench" in r_ui.text
     assert "Audit Timeline" in r_ui.text
+    assert "Demo Scenarios" in r_ui.text
+    assert "Recorded Counterfactual Matrix" in r_ui.text
     assert "Authorization" in r_ui.text
     assert "visual-reviewer" not in r_ui.text
+
+    # 8c. Verify GET /v1/eval-matrix requires auth and serves the recorded matrix report
+    assert client.get("/v1/eval-matrix").status_code == 401
+    r_mat = client.get("/v1/eval-matrix", headers=op)
+    assert r_mat.status_code in (200, 404)
+    if r_mat.status_code == 200:
+        assert r_mat.json()["report"]["n"] == 20
+        assert r_mat.json()["report"]["exploratory"] is True
 
     # 9. OpenAI-compatible and Anthropic-compatible router proxy endpoints (with provider-true usage fields)
     r_oai = client.post("/v1/chat/completions", json={"messages": [{"role": "user", "content": "Extract invoice"}]}, headers=op)
